@@ -25,7 +25,8 @@ CMR's `meta` block for a collection.
 Larger than [`GranuleMeta`](@ref) and disjoint from it: a collection carries the `has_*`
 service capabilities and `s3_links`, and has no `collection_concept_id` of its own.
 
-`associations` and `s3_links` are absent from many records, so both are nullable.
+`associations` and `s3_links` are absent from many records, and `user_id` from some, so
+all three are nullable.
 
 CMR also sends `association-details`, which is not read: every entry it carries holds a
 single `concept-id`, which is what `associations` already lists.
@@ -36,7 +37,7 @@ struct CollectionMeta
     revision_id::Int
     native_id::String
     provider_id::String
-    user_id::String
+    user_id::Union{Nothing,String}
     format::String
     revision_date::String
     deleted::Bool
