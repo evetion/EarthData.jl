@@ -14,7 +14,7 @@ of `Date`s — and the ISO 8601 and comma-separated coordinate spellings exist o
 | [`NumericRangeParam`](@ref)                   | `(min, max)`, either `nothing` | `min,max`           |
 | [`PositiveIntParam`](@ref)                    | positive `Integer`             | `1`                 |
 | [`PassesParam`](@ref)                         | `Int`, [`Pass`](@ref), vector  | `passes[0][pass]=1` |
-| [`TextParam`](@ref)                           | `AbstractString` or `Symbol`   | the text as written |
+| [`TextParam`](@ref)                           | text, `Symbol` or `Real`       | the text as written |
 | [`DateParam`](@ref), [`DateRangeParam`](@ref) | `Date`, `DateTime`, range      | ISO 8601 in UTC     |
 
 A string passes through in every family, as the escape hatch for a value these types cannot
@@ -86,22 +86,12 @@ cmr_convert(::Type{PassesParam}, value::Pass) = [value]
 cmr_convert(::Type{PassesParam}, value::AbstractVector) =
     Pass[v isa Pass ? v : Pass(v) for v in value]
 
-# The text values are identifiers, not quantities. CMR matches them literally and reports no
-# error for one that matches nothing. A `Symbol` is a reasonable way to write a fixed
-# vocabulary, so `day_night_flag=:day` works.
-cmr_convert(::Type{TextParam}, value::Symbol) = String(value)
+# The text values are identifiers, which CMR matches literally. A `Symbol` writes a fixed
+# vocabulary — `day_night_flag=:day` — and a number writes an unpadded version — `version=1`
+# finds Sentinel-1. Both are sent as Julia prints them, so `version=061` is "61".
+cmr_convert(::Type{TextParam}, value::Union{Symbol,Real}) = string(value)
 cmr_convert(::Type{TextParam}, value::AbstractVector) =
     String[cmr_convert(TextParam, v) for v in value]
-
-# Zero-padded identifiers are the common case — `version="061"` — and an `Integer` cannot
-# carry the padding: `061` is `61` in Julia, which matches nothing.
-cmr_convert(::Type{TextParam}, value::Number) = throw(
-    ArgumentError(
-        "takes text, not the number $(value); pass it as a string. CMR matches these " *
-        "literally and reports no error for a value that matches nothing, so a number " *
-        "comes back as an empty result rather than as a failure.",
-    ),
-)
 
 """
     cmr_pairs(param::Symbol, value) -> Vector{Pair{String,Any}}

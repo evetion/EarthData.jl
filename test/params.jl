@@ -125,13 +125,14 @@ end
     @test granule_wire(:short_name, ["MCD43A3", "ATL03"]) ==
           ["short_name" => "MCD43A3", "short_name" => "ATL03"]
 
-    # The silent one. `version=061` in Julia is the integer 61, and CMR answers 0 hits for
-    # "61" where "061" has millions — no error, just nothing found. The field docstring
-    # carries the zero-padding warning, so the message says why a number cannot work.
-    @test_throws "takes text, not the number 61" EarthData.GranuleRequest(version=61)
-    @test_throws "zero-padded" EarthData.GranuleRequest(version=61)
-    @test_throws ArgumentError EarthData.GranuleRequest(short_name=123)
-    @test_throws ArgumentError EarthData.GranuleRequest(day_night_flag=true)
+    # A number is sent as Julia prints it, as in 0.2.0. Over 13,000 collections have an
+    # unpadded version — Sentinel-1's "1", HLS's "2.0" — so `version=1` is a real search.
+    # Only a zero-padded version has to be a string, since `061` is the integer 61.
+    @test granule_field(:version, 1) == "1"
+    @test granule_field(:version, 2.0) == "2.0"
+    @test granule_field(:version, [1, 2]) == ["1", "2"]
+    @test collection_field(:version, 1) == "1"
+    @test granule_wire(:version, 1) == ["version" => "1"]
     @test_throws "takes Vector{String} or String" EarthData.GranuleRequest(
         short_name=Dict(),
     )
@@ -218,6 +219,7 @@ end
         # CMR pattern-matches this one and accepts `sideways`, so it is passed through
         # rather than checked against an enumeration the service does not enforce.
         (:day_night_flag, "sideways", "day_night_flag=sideways"),
+        (:version, 1, "version=1"),
     )
         requests = []
         responses = [HTTP.Response(200, [], cmr_response(["G1"], "granule"))]
@@ -263,10 +265,6 @@ end
         (:cloud_cover, 5),
         (:cycle, 1.5),
         (:cycle, -1),
-        # This one is a 200 with zero results rather than a 400, so nothing else would catch
-        # it: CMR reads "61" literally and MCD43A3 is version "061".
-        (:version, 61),
-        (:short_name, 123),
     )
         requests = []
         @test_throws ArgumentError EarthData.granules(;
