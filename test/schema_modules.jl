@@ -79,4 +79,8 @@ end
     @test isnothing(bare.s3_links)
     @test isnothing(bare.associations)
     @test bare.concept_id == "C2142771958-LPCLOUD"
+
+    # `user-id` is absent from some UAT records, C1000000044-OBPG among them.
+    anonymous = replace(required, "\"user-id\":\"thouska\"," => "")
+    @test isnothing(JSON3.read("{$anonymous}", EarthData.CollectionMeta).user_id)
 end

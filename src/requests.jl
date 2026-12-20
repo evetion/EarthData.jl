@@ -167,8 +167,10 @@ Base.@kwdef struct GranuleRequest <: AbstractRequest
     """
     Version of the parent collection.
 
-    Matched literally and zero-padded, so this must be a string: `version=\"061\"` finds
-    MCD43A3, while `061` is the integer `61` in Julia and finds nothing.
+    Matched literally. A number is sent as Julia prints it, so `version=1` finds
+    Sentinel-1's `\"1\"` and `version=2.0` finds HLS's `\"2.0\"`. A zero-padded version must
+    be a string: `version=\"061\"` finds MCD43A3, while `061` is the integer `61` and finds
+    nothing.
     """
     version::TextParam = nothing
     "Entry title of the parent collection."
@@ -268,7 +270,7 @@ Base.@kwdef struct CollectionRequest <: AbstractRequest
     Processing level, e.g. `\"1B\"`, `\"2G\"`, `2`.
 
     Stored as the bare digits and not zero-padded, so a number is a valid value here — `2`
-    matches where `\"02\"` does not. Unlike `version`, this is not a [`TextParam`](@ref).
+    matches where `\"02\"` does not.
     """
     processing_level_id::FreeParam = nothing
     "Platform short name, e.g. `\"Terra\"`."
@@ -319,8 +321,10 @@ Base.@kwdef struct CollectionRequest <: AbstractRequest
     """
     The collection's version.
 
-    Matched literally and zero-padded, so this must be a string: `version=\"061\"` finds
-    MCD43A3, while `061` is the integer `61` in Julia and finds nothing.
+    Matched literally. A number is sent as Julia prints it, so `version=1` finds
+    Sentinel-1's `\"1\"` and `version=2.0` finds HLS's `\"2.0\"`. A zero-padded version must
+    be a string: `version=\"061\"` finds MCD43A3, while `061` is the integer `61` and finds
+    nothing.
     """
     version::TextParam = nothing
     "A tag key associated with the collection."

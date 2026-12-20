@@ -13,19 +13,21 @@ collection_results = collections(short_name="GEDI02_A")
 The accepted keyword arguments are CMR search parameters, one per field of
 [`EarthData.GranuleRequest`](@ref) and [`EarthData.CollectionRequest`](@ref). Each
 field's docstring says what that parameter means, and its type is what the keyword
-accepts — so a wrong value is an error naming the keyword rather than an empty
-result:
+accepts — so a wrong value is an error naming the keyword, raised before the request
+goes out:
 
 ```julia
-julia> granules(version=61)
-ERROR: ArgumentError: `version` takes text, not the number 61; pass it as a string.
-CMR matches these literally and reports no error for a value that matches nothing,
-so a number comes back as an empty result rather than as a failure.
-version: Version of the parent collection.
+julia> granules(cloud_cover=50)
+ERROR: ArgumentError: `cloud_cover` takes a (min, max) range, not the single value 50. Leave one side `nothing` for an open end: (50, nothing) or (nothing, 50).
+cloud_cover: Fraction of the granule covered by cloud, as a `(min, max)` range.
 
-Matched literally and zero-padded, so this must be a string: `version="061"` finds
-MCD43A3, while `061` is the integer `61` in Julia and finds nothing.
+CMR does not bound this to 0–100, so neither does this package.
 ```
+
+Text parameters such as `short_name` and `version` are matched literally. A number is
+sent as Julia prints it, so `version=1` finds Sentinel-1's `"1"` and `version=2.0` finds
+HLS's `"2.0"`. A zero-padded version must be a string: `version="061"` finds MCD43A3,
+while `061` is the integer `61` and finds nothing.
 
 Paging and formatting keywords are the fields of
 [`EarthData.QueryParams`](@ref). They are not search filters, so CMR reads them as written
